@@ -1486,3 +1486,8 @@ em {
     opacity: 1;
   }
 }
+
+section[tabindex="-1"]:focus,
+main[tabindex="-1"]:focus {
+  outline: none;
+}

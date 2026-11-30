@@ -17,6 +17,7 @@
     var yearEl = $("[data-year]");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+    setupAnchors();
     setupNav();
     setupMenu();
     setupReveal();
@@ -31,6 +32,57 @@
       setupSpotlight();
     }
     setupScroll();
+  }
+
+  /* ---------------- In-page anchors: own smooth scroll ----------------
+     Native `scroll-behavior: smooth` gets cancelled in some browsers/webviews
+     (the page simply doesn't move), so anchors are scrolled with rAF instead. */
+  var scrollAnim = null;
+  function scrollToY(target) {
+    var startY = window.scrollY;
+    var dist = target - startY;
+    if (scrollAnim) cancelAnimationFrame(scrollAnim);
+    if (reduce || Math.abs(dist) < 2) {
+      window.scrollTo(0, target);
+      return;
+    }
+    // Longer trips get a little more time, clamped so it never drags
+    var dur = clamp(Math.abs(dist) / 6, 500, 1200);
+    var start = performance.now();
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var cancel = function () {
+      if (scrollAnim) cancelAnimationFrame(scrollAnim);
+      scrollAnim = null;
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchstart", cancel);
+    };
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchstart", cancel, { passive: true });
+    (function step(now) {
+      var t = clamp((now - start) / dur, 0, 1);
+      window.scrollTo(0, Math.round(startY + dist * ease(t)));
+      if (t < 1) scrollAnim = requestAnimationFrame(step);
+      else cancel();
+    })(start);
+  }
+
+  function setupAnchors() {
+    document.documentElement.style.scrollBehavior = "auto";
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      var id = a.getAttribute("href").slice(1);
+      var el = id === "top" || id === "" ? null : document.getElementById(id);
+      if (id && id !== "top" && !el) return;
+      e.preventDefault();
+      var y = el ? el.getBoundingClientRect().top + window.scrollY : 0;
+      scrollToY(Math.max(0, Math.round(y)));
+      if (history.replaceState) history.replaceState(null, "", id && id !== "top" ? "#" + id : location.pathname);
+      if (el) {
+        el.setAttribute("tabindex", "-1");
+        el.focus({ preventScroll: true });
+      }
+    });
   }
 
   /* ---------------- Nav: hide on scroll down, active section pill ---------------- */

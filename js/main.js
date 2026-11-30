@@ -366,6 +366,11 @@
     var pInner = $(".philo__inner");
     var pRange = $(".range__bar span");
     var pDot = $(".range__bar");
+    var approach = $(".approach");
+    var track = $("[data-track]");
+    var aBar = $(".approach__bar span");
+    var nums = $$(".stage__num");
+    var wide = window.matchMedia("(min-width: 901px)");
     var footer = $(".footer");
     var giant = $(".footer__giant");
 
@@ -416,6 +421,18 @@
         var rp = easeOut(range(p, 0.5, 0.9)).toFixed(3);
         pRange.style.setProperty("--rp", rp);
         pDot.style.setProperty("--rp", rp);
+      }
+
+      // Approach: vertical scroll drives the horizontal track
+      if (approach && track && wide.matches) {
+        var ar = approach.getBoundingClientRect();
+        var ap = clamp(-ar.top / (ar.height - vh), 0, 1);
+        var dist = Math.max(0, track.scrollWidth - window.innerWidth);
+        track.style.setProperty("--tx", (-dist * ap).toFixed(1) + "px");
+        aBar.style.setProperty("--ap", ap.toFixed(4));
+        for (var n = 0; n < nums.length; n++) {
+          nums[n].style.setProperty("--nx", ((ap - n / (nums.length - 1)) * 80).toFixed(1) + "px");
+        }
       }
 
       // Footer wordmark rises in

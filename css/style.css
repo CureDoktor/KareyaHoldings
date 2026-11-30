@@ -954,18 +954,19 @@ em {
   background: var(--brand-2);
 }
 .card__plate {
-  display: grid;
-  place-items: center;
+  position: relative;
   aspect-ratio: 16 / 10;
-  padding: 18% 16%;
   border-radius: 14px;
   background: #fff;
+  overflow: hidden;
   transition: transform 500ms var(--ease-out), border-radius 500ms var(--ease-out);
 }
 .card__plate img {
-  max-height: 100%;
-  width: auto;
-  max-width: 100%;
+  position: absolute;
+  top: 14%;
+  left: 18%;
+  width: 64%;
+  height: 72%;
   object-fit: contain;
 }
 .card__name {

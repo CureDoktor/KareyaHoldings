@@ -58,6 +58,13 @@
     };
     window.addEventListener("wheel", cancel, { passive: true });
     window.addEventListener("touchstart", cancel, { passive: true });
+    // Safety net: if frames are throttled (hidden tab, busy webview), land anyway
+    setTimeout(function () {
+      if (scrollAnim && Math.abs(window.scrollY - target) > 2) {
+        cancel();
+        window.scrollTo(0, target);
+      }
+    }, dur + 400);
     (function step(now) {
       var t = clamp((now - start) / dur, 0, 1);
       window.scrollTo(0, Math.round(startY + dist * ease(t)));

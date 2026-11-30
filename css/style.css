@@ -971,6 +971,7 @@ em {
 }
 .card__name {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
